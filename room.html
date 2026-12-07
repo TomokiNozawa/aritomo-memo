@@ -2470,6 +2470,7 @@ function initThree() {
       cat: function () {
         return Object.keys(catalogData).map(function (id) { return { id: id, name: catalogData[id].name }; });
       },
+      // ★v8.12 このデバッグフックの各プロパティは 1回だけ定義する
       // ★v5.3 検証用: 家具モデル単体の「無地背景スタジオ撮影」モード。
       //   公式画像と1対1で見比べるため、床・壁・建具・設備 (roomGroups) を表示だけ切って背景を無地にする。
       //   ROOM_DATA には触らない (visible の切替のみ)。studio(false) で元に戻す。
@@ -2483,24 +2484,6 @@ function initThree() {
       //   monitorLoadWarn など) を playwright から触るための eval フック。?debug=1 のときだけ生える。
       //   本番ビルドには出ない。ページのコンソールから同じことはどのみち出来るのでリスクは増えない。
       run: function (src) { return eval(src); },
-      // ★v5.3 検証用: カタログを寸法・型・部屋込みで返す (cat() は id/name のみ)
-      catFull: function () {
-        return Object.keys(catalogData).map(function (id) {
-          const c = catalogData[id];
-          return { id: id, name: c.name, model: c.model || null, w: c.w, d: c.d, h: c.h,
-                   type: c.type || null, room: c.room || null, zone: c.zone || null,
-                   color: c.color || null, memo: c.memo || '', specNote: c.specNote || '' };
-        });
-      },
-      // ★v5.3 検証用: 家具モデル単体の「無地背景スタジオ撮影」モード。
-      //   公式画像と1対1で見比べるため、床・壁・建具・設備 (roomGroups) を表示だけ切って背景を無地にする。
-      //   ROOM_DATA には触らない (visible の切替のみ)。studio(false) で元に戻す。
-      studio: function (on) {
-        const v = (on === false) ? true : false;
-        Object.keys(roomGroups).forEach(function (k) { roomGroups[k].visible = v; });
-        scene.background = new THREE.Color(v ? (isDark ? 0x11161f : 0xffe9ee) : 0xf0f0f2);
-        return { hidden: Object.keys(roomGroups).length, studio: !v };
-      },
       // ★v5.3 検証用: カタログを寸法・型・部屋込みで返す (cat() は id/name のみ)
       catFull: function () {
         return Object.keys(catalogData).map(function (id) {
